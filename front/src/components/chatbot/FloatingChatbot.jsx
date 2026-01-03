@@ -163,10 +163,13 @@ export default function FloatingChatbot() {
         }))
       });
 
-      const assistantMessage = {
-        role: 'assistant',
-        content: result?.response || result || (language === 'fa' ? 'متأسفانه نتوانستم پاسخ مناسبی تولید کنم.' : 'Sorry, I couldn\'t generate a proper response.')
-      };
+    const assistantMessage = {
+  role: 'assistant',
+  content: result?.data?.message || 
+           result?.message || 
+           (typeof result === 'string' ? result : '') || 
+           (language === 'fa' ? 'متأسفانه نتوانستم پاسخ مناسبی تولید کنم.' : 'Sorry, I couldn\'t generate a proper response.')
+};
 
       setMessages(prev => [...prev, assistantMessage]);
     } catch (error) {

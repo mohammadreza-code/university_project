@@ -11,7 +11,7 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-change-this-in-production')
-DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
+DEBUG = True
 ALLOWED_HOSTS = ['*']
 
 APPEND_SLASH = False
@@ -128,6 +128,6 @@ CORS_ALLOWED_ORIGINS = [
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_ALL_ORIGINS = True
 
-METIS_AI_API_KEY = os.getenv('METIS_AI_API_KEY', '')
+METIS_AI_API_KEY = "tpsg-5eUFh7ZGKBwOSTpYpwXQp0sYaD05cg3"
 METIS_AI_BASE_URL = 'https://api.metisai.ir/openai/v1'
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')

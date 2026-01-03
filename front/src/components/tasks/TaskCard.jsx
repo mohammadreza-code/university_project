@@ -10,6 +10,23 @@ import PriorityBadge from "../common/PriorityBadge";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 
+// تابع کمکی برای parse کردن checklist و labels
+const parseArray = (data) => {
+  if (Array.isArray(data)) return data;
+  if (typeof data === 'string') {
+    try {
+      return JSON.parse(data);
+    } catch (error) {
+      // اگر JSON نیست، ممکن است comma-separated string باشد
+      if (data.includes(',')) {
+        return data.split(',').map(item => item.trim()).filter(item => item);
+      }
+      return [];
+    }
+  }
+  return [];
+};
+
 export default function TaskCard({ task, onClick, language = 'fa' }) {
   const navigate = useNavigate();
   const isOverdue = task.deadline && isPast(new Date(task.deadline)) && task.status !== 'done';
@@ -22,9 +39,14 @@ export default function TaskCard({ task, onClick, language = 'fa' }) {
       navigate(createPageUrl("TaskDetail") + `?id=${task.id}`);
     }
   };
-
-  const completedChecklist = task.checklist?.filter(item => item.done).length || 0;
-  const totalChecklist = task.checklist?.length || 0;
+  
+  // پردازش checklist
+  const checklistArray = parseArray(task.checklist);
+  const completedChecklist = checklistArray.filter(item => item.done || item.completed).length || 0;
+  const totalChecklist = checklistArray.length || 0;
+  
+  // 🔴 اصلاح: پردازش labels
+  const labelsArray = parseArray(task.labels);
 
   return (
     <Card 
@@ -42,16 +64,17 @@ export default function TaskCard({ task, onClick, language = 'fa' }) {
         <div className="flex items-center gap-2 flex-wrap">
           <StatusBadge status={task.status} />
           
-          {task.labels && task.labels.length > 0 && (
+          {/* ✅ اصلاح شده: استفاده از labelsArray به جای task.labels */}
+          {labelsArray.length > 0 && (
             <>
-              {task.labels.slice(0, 2).map((label, idx) => (
+              {labelsArray.slice(0, 2).map((label, idx) => (
                 <Badge key={idx} variant="outline" className="text-xs">
                   {label}
                 </Badge>
               ))}
-              {task.labels.length > 2 && (
+              {labelsArray.length > 2 && (
                 <Badge variant="outline" className="text-xs">
-                  +{task.labels.length - 2}
+                  +{labelsArray.length - 2}
                 </Badge>
               )}
             </>
@@ -101,7 +124,7 @@ export default function TaskCard({ task, onClick, language = 'fa' }) {
               </div>
             )}
             
-            {task.attachments && task.attachments.length > 0 && (
+            {task.attachments && Array.isArray(task.attachments) && task.attachments.length > 0 && (
               <div className="flex items-center gap-1.5 text-sm text-slate-600">
                 <Paperclip className="w-4 h-4" />
                 <span>{task.attachments.length}</span>
